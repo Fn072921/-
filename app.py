@@ -1,13 +1,15 @@
 from flask import Flask, render_template
 import config
-from exts import db
-from models import User
+from exts import db, migrate
+import models
+from flask_migrate import Migrate
 
 app = Flask(__name__)
 app.config.from_object(config)
 
 db.init_app(app)
-
+#用来做数据库迁移（配合 SQLAlchemy）
+migrate.init_app(app, db)
 
 
 @app.route('/index')

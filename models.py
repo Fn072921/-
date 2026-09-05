@@ -1,4 +1,7 @@
-from sqlalchemy.orm import Mapped
+from datetime import datetime
+from typing import List
+from sqlalchemy import Integer, Text, String, Float, DateTime, ForeignKey
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from exts import db
@@ -10,6 +13,8 @@ class User(db.Model):
     username: Mapped[str] = db.Column(db.String(255))
     #加密的密码
     _password: Mapped[str] = db.Column(db.String(255))
+
+    vegetables: Mapped[List['Vegetable']] = relationship('Vegetable', back_populates="publisher")
 
     def __init__(self, *args, **kwargs):
         password = kwargs.get('password')
@@ -34,3 +39,29 @@ class User(db.Model):
     def check_password(self, raw_password):
         # 验证密码是否正确
         return check_password_hash(self.password, raw_password)
+
+class VegetableCategory(db.Model):
+    __tablename__ = 'vegetable_category'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(100))
+
+    vegetables: Mapped[List["Vegetable"]] = relationship("Vegetable", back_populates="category")
+
+
+class Vegetable(db.Model):
+    __tablename__ = 'vegetable'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    name: Mapped[str] = mapped_column(String(100))
+    content: Mapped[str] = mapped_column(Text)
+    price: Mapped[float] = mapped_column(Float)
+    picture: Mapped[str] = mapped_column(String(200))
+    mobile: Mapped[str] = mapped_column(String(20))
+    place: Mapped[str] = mapped_column(String(100))
+    provider: Mapped[str] = mapped_column(String(100))
+    pub_date: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+
+    category_id: Mapped[int] = mapped_column(Integer, ForeignKey("vegetable_category.id"))
+    category: Mapped[VegetableCategory] = relationship("VegetableCategory", back_populates="vegetables")
+
+    publisher_id: Mapped[int] = mapped_column(Integer, ForeignKey("user.id"))
+    publisher: Mapped[User] = relationship("User", back_populates="vegetables")

@@ -1,7 +1,7 @@
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy import MetaData
 from flask_sqlalchemy import SQLAlchemy
-
+from flask_migrate import Migrate
 
 #定义命名约定的Base类
 class Base(DeclarativeBase):
@@ -19,3 +19,5 @@ class Base(DeclarativeBase):
     })
 
 db = SQLAlchemy(model_class = Base)
+
+migrate = Migrate()
