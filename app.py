@@ -4,7 +4,7 @@ import string
 from datetime import datetime, timedelta
 
 from models import User, Vegetable, VegetableCategory, EmailCode
-from flask import Flask, render_template, request, jsonify, session, redirect
+from flask import Flask, render_template, request, jsonify, session, redirect, g
 import config
 from exts import db, migrate, mail
 from flask_mail import  Message
@@ -17,6 +17,22 @@ db.init_app(app)
 migrate.init_app(app, db)
 
 mail.init_app(app)
+
+@app.before_request
+def before_request():
+    user_id = session.get('user_id')
+    if user_id:
+        user = db.sesison.get(User, user_id)
+        #线程全局
+        g.user = user
+    else:
+        g.user = None
+
+@app.context_processor
+def context_processor():
+    return {
+        'user': g.user,
+    }
 
 
 @app.route('/')
