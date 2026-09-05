@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request, jsonify
 import config
 from exts import db, migrate
 import models
@@ -31,6 +31,14 @@ def login():
 @app.route('/register')
 def register():
     return render_template('register.html')
+
+@app.route('/email/code')
+def email_code():
+    email = request.args.get('email')
+    if not email:
+        return jsonify({"result": False, "message": "请传入邮箱！"})
+    return jsonify({'result': True, 'message': None})
+
 
 
 if __name__ == '__main__':
