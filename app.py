@@ -22,7 +22,7 @@ mail.init_app(app)
 def before_request():
     user_id = session.get('user_id')
     if user_id:
-        user = db.sesison.get(User, user_id)
+        user = db.session.get(User, user_id)
         #线程全局
         g.user = user
     else:
@@ -38,6 +38,12 @@ def context_processor():
 @app.route('/')
 def index():
     return render_template('index.html')
+
+@app.post('/logout')
+def logout():
+    #清除session
+    session.clear()
+    return redirect('/')
 
 @app.route('/detail')
 def detail():
