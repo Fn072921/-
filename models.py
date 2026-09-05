@@ -65,3 +65,10 @@ class Vegetable(db.Model):
 
     publisher_id: Mapped[int] = mapped_column(Integer, ForeignKey("user.id"))
     publisher: Mapped[User] = relationship("User", back_populates="vegetables")
+
+class EmailCode(db.Model):
+    __tablename__ = 'email_code'
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    code: Mapped[str] = mapped_column(String(10))
+    email: Mapped[str] = mapped_column(String(100))
+    create_time: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
