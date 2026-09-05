@@ -1,5 +1,8 @@
+
 import random
 import string
+from datetime import datetime, timedelta
+
 from models import User, Vegetable, VegetableCategory, EmailCode
 from flask import Flask, render_template, request, jsonify
 import config
@@ -32,9 +35,23 @@ def pub():
 def login():
     return render_template('login.html')
 
-@app.route('/register')
+@app.route('/register', methods=['GET', 'POST'])
 def register():
-    return render_template('register.html')
+    if request.method == 'GET':
+        return render_template('register.html')
+    else:
+        email = request.form.get('email')
+        username = request.form.get('username')
+        password = request.form.get('password')
+        code = request.form.get('code')
+        code_model = db.session.scalar(db.select(EmailCode).where(EmailCode.email == email, EmailCode.code == code))
+        if not code_model or (datetime.now() - code_model.create_time > timedelta(minutes=10)):
+            return jsonify({"result": False, "message": '请输入正确的验证码！'})
+        user = User(username=username, email=email, password=password)
+        # 同步数据库
+        db.session.add(user)
+        db.session.commit()
+        return jsonify({'result': True, 'message': None})
 
 @app.route('/email/code')
 def email_code():

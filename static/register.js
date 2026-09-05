@@ -44,7 +44,39 @@ function bindEmailCodeClick(){
     })
 }
 
+function bindRegisterEvent(){
+     $("#submit-btn").click(function(event){
+         event.preventDefault();
+
+         let email = $("#reg-email").val();
+         let code = $("#reg-code").val();
+         let username = $("#reg-username").val();
+         let password = $("#reg-password").val();
+         let confirm_password = $("#reg-confirm-password").val();
+
+         if(confirm_password != password){
+             alert("两次密码输入不一致！");
+             return;
+         }
+
+         // 发送ajax请求
+         $.post({
+             url:'/register',
+             data: {email, code, username, password},
+             success: function (resp) {
+                 if(resp['result'] == true){
+                    window.location = "/login";
+                 }else{
+                    let message = resp['message'];
+                    alert(message);
+                 }
+             }
+         })
+     })
+}
+
 //整个网页加载完成后
 $(function (){
     bindEmailCodeClick()
+    bindRegisterEvent()
 })
