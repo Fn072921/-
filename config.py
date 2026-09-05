@@ -1,3 +1,5 @@
+SECRET_KEY = 'asdfzxcv213a'
+
 MYSQL_HOST = '127.0.0.1'
 MYSQL_POST = 3306
 MYSQL_USER = 'root'

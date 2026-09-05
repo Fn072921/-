@@ -4,7 +4,7 @@ import string
 from datetime import datetime, timedelta
 
 from models import User, Vegetable, VegetableCategory, EmailCode
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, session, redirect
 import config
 from exts import db, migrate, mail
 from flask_mail import  Message
@@ -19,7 +19,7 @@ migrate.init_app(app, db)
 mail.init_app(app)
 
 
-@app.route('/index')
+@app.route('/')
 def index():
     return render_template('index.html')
 
@@ -31,9 +31,26 @@ def detail():
 def pub():
     return render_template('pub.html')
 
-@app.route('/login')
+@app.route('/login', methods=['GET', 'POST'])
 def login():
-    return render_template('login.html')
+    if request.method == 'GET':
+        return render_template('login.html')
+    else:
+        email = request.form.get('email')
+        password = request.form.get('password')
+        remember = request.form.get('remember')
+        user = db.session.scalar(db.select(User).where(User.email == email))
+
+        if user and user.check_password(password):
+            session['user_id'] = user.id
+            if remember:
+                # 设置permanent=True，那么会31天后过期
+                session.permanent = True
+            return redirect('/')
+        else:
+            print('邮箱或密码错误！')
+            return redirect('/login')
+
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
