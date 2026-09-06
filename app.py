@@ -2,12 +2,12 @@
 import random
 import string
 from datetime import datetime, timedelta
-
 from models import User, Vegetable, VegetableCategory, EmailCode
 from flask import Flask, render_template, request, jsonify, session, redirect, g
 import config
 from exts import db, migrate, mail
 from flask_mail import  Message
+import commands
 
 app = Flask(__name__)
 app.config.from_object(config)
@@ -17,6 +17,9 @@ db.init_app(app)
 migrate.init_app(app, db)
 
 mail.init_app(app)
+
+# 创建命令
+app.cli.command('init-category')(commands.init_vegetable_category)
 
 @app.before_request
 def before_request():
@@ -30,8 +33,10 @@ def before_request():
 
 @app.context_processor
 def context_processor():
+    categories = db.session.scalars(db.select(VegetableCategory)).all()
     return {
         'user': g.user,
+        'categories': categories
     }
 
 
