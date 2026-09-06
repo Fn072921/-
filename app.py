@@ -48,7 +48,15 @@ def context_processor():
 
 @app.route('/')
 def index():
-    return render_template('index.html')
+    # 规定好：前端传递category参数，通过query string的形式
+    category_id = request.args.get('category', type = int)
+    if category_id:
+        stmt = db.select(Vegetable).where(Vegetable.category_id == category_id)
+    else:
+        # 全部的情况
+        stmt = db.select(Vegetable)
+    vegetables = db.session.scalars(stmt.order_by(Vegetable.pub_date.desc())).all()
+    return render_template('index.html', vegetables=vegetables, category_id=category_id)
 
 @app.post('/logout')
 def logout():
@@ -56,9 +64,10 @@ def logout():
     session.clear()
     return redirect('/')
 
-@app.route('/detail')
-def detail():
-    return render_template('detail.html')
+@app.route('/detail/<int:vegetable_id>')
+def detail(vegetable_id):
+    vegetable = db.session.get(Vegetable, vegetable_id)
+    return render_template('detail.html', vegetable=vegetable)
 
 @app.route('/pub', methods=['GET', 'POST'])
 @login_required
