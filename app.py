@@ -11,7 +11,7 @@ from flask_mail import  Message
 import commands
 from decorators import login_required
 import os
-
+from dimodel import predict
 app = Flask(__name__)
 app.config.from_object(config)
 
@@ -74,7 +74,15 @@ def upload_picture():
     #保存图片路径
     picture.save(picture_path)
 
-    return jsonify({'rusult': True, 'filename': filename})
+    #预测蔬菜分类
+    category_name = predict(picture_path)
+    category = db.session.scalar(db.select(VegetableCategory).where(VegetableCategory.name == category_name))
+
+    return jsonify({
+        'rusult': True,
+        'filename': filename,
+        'category': {'id': category.id, 'name': category.name}
+    })
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
