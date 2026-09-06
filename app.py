@@ -1,6 +1,7 @@
 
 import random
 import string
+import uuid
 from datetime import datetime, timedelta
 from models import User, Vegetable, VegetableCategory, EmailCode
 from flask import Flask, render_template, request, jsonify, session, redirect, g
@@ -9,6 +10,7 @@ from exts import db, migrate, mail
 from flask_mail import  Message
 import commands
 from decorators import login_required
+import os
 
 app = Flask(__name__)
 app.config.from_object(config)
@@ -59,6 +61,20 @@ def detail():
 @login_required
 def pub():
     return render_template('pub.html')
+
+@app.post('/upload/picture')
+def upload_picture():
+    # 让用户上传图片的时候，图片的name为picture
+    picture = request.files.get('picture')
+    # 重新给图片命名
+    # abc.jpg => ['abc', 'jpg']
+    ext = picture.filename.split('.')[-1]
+    filename = f'{uuid.uuid4()}.{ext}'
+    picture_path = os.path.join(app.config['MEDIA_DIR'], filename)
+    #保存图片路径
+    picture.save(picture_path)
+
+    return jsonify({'rusult': True, 'filename': filename})
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():

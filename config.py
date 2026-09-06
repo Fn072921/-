@@ -1,4 +1,9 @@
+import os
+
 SECRET_KEY = 'asdfzxcv213a'
+
+BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+MEDIA_DIR = os.path.join(BASE_DIR, 'media')
 
 MYSQL_HOST = '127.0.0.1'
 MYSQL_POST = 3306
