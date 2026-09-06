@@ -3,6 +3,9 @@ import random
 import string
 import uuid
 from datetime import datetime, timedelta
+
+from sympy import content
+
 from models import User, Vegetable, VegetableCategory, EmailCode
 from flask import Flask, render_template, request, jsonify, session, redirect, g, send_from_directory
 import config
@@ -57,11 +60,36 @@ def logout():
 def detail():
     return render_template('detail.html')
 
-@app.route('/pub')
+@app.route('/pub', methods=['GET', 'POST'])
 @login_required
 def pub():
-    categories = db.session.scalars(db.select(VegetableCategory)).all()
-    return render_template('pub.html', categories=categories)
+    if request.method == 'GET':
+        categories = db.session.scalars(db.select(VegetableCategory)).all()
+        return render_template('pub.html', categories=categories)
+    else:
+        picture = request.form.get('picture')
+        category_id = request.form.get('category')
+        name = request.form.get('name')
+        content = request.form.get('content')
+        price = request.form.get('price')
+        provider = request.form.get('provider')
+        mobile = request.form.get('mobile')
+        place = request.form.get('place')
+
+        vegetable = Vegetable(
+            picture=picture,
+            category_id=category_id,
+            name=name,
+            content=content,
+            price=price,
+            provider=provider,
+            mobile=mobile,
+            place=place,
+            publisher_id=g.user.id
+        )
+        db.session.add(vegetable)
+        db.session.commit()
+        return redirect('/')
 
 @app.post('/upload/picture')
 def upload_picture():
