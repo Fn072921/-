@@ -17,6 +17,15 @@ function bindUploadPicture(){
                 const filename = result['filename']
 
                 console.log(category, filename)
+
+                let imagePreview = $('#image-preview')
+                imagePreview.attr('src', '/media/' + filename)
+                imagePreview.removeClass('hidden')
+
+                $('#image-placeholder').addClass('hidden')
+
+                $('#category').val(category.id)
+                $('#picture').val('/media/' + filename)
             }
         })
     })

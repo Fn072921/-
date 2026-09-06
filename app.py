@@ -4,7 +4,7 @@ import string
 import uuid
 from datetime import datetime, timedelta
 from models import User, Vegetable, VegetableCategory, EmailCode
-from flask import Flask, render_template, request, jsonify, session, redirect, g
+from flask import Flask, render_template, request, jsonify, session, redirect, g, send_from_directory
 import config
 from exts import db, migrate, mail
 from flask_mail import  Message
@@ -60,7 +60,8 @@ def detail():
 @app.route('/pub')
 @login_required
 def pub():
-    return render_template('pub.html')
+    categories = db.session.scalars(db.select(VegetableCategory)).all()
+    return render_template('pub.html', categories=categories)
 
 @app.post('/upload/picture')
 def upload_picture():
@@ -83,6 +84,10 @@ def upload_picture():
         'filename': filename,
         'category': {'id': category.id, 'name': category.name}
     })
+
+@app.route('/media/<filename>')
+def media(filename):
+    return send_from_directory(config.MEDIA_DIR, filename)
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
