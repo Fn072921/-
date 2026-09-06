@@ -8,6 +8,7 @@ import config
 from exts import db, migrate, mail
 from flask_mail import  Message
 import commands
+from decorators import login_required
 
 app = Flask(__name__)
 app.config.from_object(config)
@@ -55,6 +56,7 @@ def detail():
     return render_template('detail.html')
 
 @app.route('/pub')
+@login_required
 def pub():
     return render_template('pub.html')
 
